@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Configure Black Pill",
+      "type": "process",
+      "command": "cmake",
+      "args": ["-S", "FW/stm32f411ceu6_i2s_microphone", "-B", "build/blackpill", "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Debug", "-DCMAKE_TOOLCHAIN_FILE=${workspaceFolder}/FW/stm32f411ceu6_i2s_microphone/cmake/gcc-arm-none-eabi.cmake"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build Black Pill",
+      "type": "process",
+      "dependsOn": "Configure Black Pill",
+      "command": "cmake",
+      "args": ["--build", "build/blackpill"],
+      "group": {"kind": "build", "isDefault": true},
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "Flash Black Pill (ST-LINK SWD)",
+      "type": "process",
+      "dependsOn": "Build Black Pill",
+      "command": "${env:HOME}/STMicroelectronics/STM32Cube/STM32CubeProgrammer/bin/STM32_Programmer_CLI",
+      "args": ["-c", "port=SWD", "-w", "build/blackpill/stm32f411ceu6_i2s_microphone.elf", "-v", "-rst"],
+      "problemMatcher": []
+    }
+  ]
+}

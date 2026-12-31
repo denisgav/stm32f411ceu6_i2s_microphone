@@ -1,0 +1,124 @@
+# Black Pill stereo USB microphone
+
+The STM32F411CEU6 selects one of three stereo pairs and presents a single
+TinyUSB UAC2 microphone. Each pair needs **two** microphones of the same type.
+The firmware starts on INMP441 at 48 kHz. It accepts 16, 24, 32 and 48 kHz
+with signed 16-bit or packed 24-bit stereo PCM. USB resolution describes the
+container. Effective microphone resolution depends on the part.
+
+## CubeMX and VS Code
+
+1. Open [the project](FW/stm32f411ceu6_i2s_microphone/stm32f411ceu6_i2s_microphone.ioc)
+   in STM32CubeMX 6.19.0. Keep CMake and **Keep User Code when re-generating** enabled.
+   Use **Generate Code** after changing the pinout or peripherals.
+2. Open the repository root in VS Code. Press **Ctrl+Shift+B** to configure
+   and build the Debug image. The tasks use the generated Arm GCC toolchain.
+3. Connect an ST-LINK to SWDIO (PA13), SWCLK (PA14), ground and target
+   voltage reference following your probe pinout. Power the board by USB.
+   Run **Terminal → Run Task → Flash Black Pill (ST-LINK SWD)**. This builds,
+   programs the ELF with STM32CubeProgrammer, verifies it and resets the MCU.
+   The task assumes the local Linux CubeProgrammer installation and one probe.
+
+CubeMX generates startup, clocks, pin setup and HAL initialization.
+Keep application edits in [App](FW/stm32f411ceu6_i2s_microphone/App) or USER CODE blocks. The generated
+top-level CMakeLists.txt includes App once. TinyUSB owns OTG_FS and its
+interrupt. The application handles optional SD card detection, I2C interrupts,
+DMA and runtime I²S rate switching. Leave FreeRTOS, USB middleware and
+Cube-generated handlers for those interrupts disabled. Keep the three
+receivers in Philips master receive mode with 24-bit data and 32-bit slots.
+
+## Build and check from a terminal
+
+Use Arm GNU Toolchain with newlib, CMake, Ninja, STM32CubeF4 1.28.3 and
+[TinyUSB](https://github.com/hathach/tinyusb/tree/40b179720fc349e534452040b242c9c575a9a038)
+at commit 40b179720fc349e534452040b242c9c575a9a038. The default paths match
+this workstation. Override the TinyUSB path with
+-DTINYUSB=/path/to/tinyusb if needed.
+
+```sh
+project=FW/stm32f411ceu6_i2s_microphone
+cmake -S "$project" -B build/blackpill -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+  -DCMAKE_TOOLCHAIN_FILE="$PWD/$project/cmake/gcc-arm-none-eabi.cmake"
+cmake --build build/blackpill
+python3 $project/App/tests/control_host_test.py
+python3 $project/App/tests/image.py
+gcc -Wall -Werror -I$project/App/inc $project/App/tests/pcm.c -o build/test_pcm && build/test_pcm
+```
+
+The ELF contains debug symbols. The raw build/blackpill/mic.bin image starts at
+0x08000000. The TinyUSB queue requires -fno-strict-aliasing with the tested
+compiler. Run the image test after toolchain changes.
+
+USB descriptors, controls and host tests derive from the local
+rpi_usb_sound_card/stereo_microphone_i2s_uac2 project. The port uses a
+chip UID serial and development VID/PID CAFE:402E. Obtain an assigned ID
+before distribution. The configuration declares 100 mA. Measure the whole
+assembly including SD current before relying on USB power or changing this
+descriptor. USB suspend power compliance has not been tested.
+
+## Carrier connections
+
+Check your board revision against the [Black Pill schematic](https://stm32-base.org/assets/pdf/boards/original-schematic-STM32F411CEU6_WeAct_Black_Pill_V2.0.pdf).
+Use a board with a 25 MHz HSE and **no optional SPI flash fitted**. Flash
+shares lines with I2S1 and SDIO. The main PLL runs the core at 96 MHz and
+USB/SDIO at 48 MHz. Reserve PA13 and PA14 for SWD.
+
+| Function | Black Pill pins |
+| --- | --- |
+| INMP441 pair, I2S1 | WS PA4, BCLK PA5, data PA7 |
+| ICS-43434 pair, I2S4 | WS PB12, BCLK PB13, data PA1 |
+| SPH0645LM4H-B pair, I2S5 | WS PB1, BCLK PB0, data PA10 |
+| I2S_CKIN | Unused, leave PA2 disconnected |
+| Native 3.3 V microSD, four-bit SDIO | CLK PB15, CMD PA6, D0 PB4, D1 PA8, D2 PA9, D3 PB5 |
+| SSD1306, 128×64, address 0x3C | I2C1 SCL PB8, SDA PB9 |
+| USB FS via board connector | DM PA11, DP PA12, software VBUS override |
+| USB indicator | PC13 active low, off when unmounted or suspended, blinking idle, solid streaming |
+| Source LEDs 1, 2, 3 | PA3, PB10, PB14 respectively, each through 1 kΩ and LED to ground |
+| Next pair | PA0 to ground, also the onboard KEY on some boards |
+| Toggle master mute | PB3 to ground, disables use of SWO |
+| Spare UART | PB6 and PB7 reserved for USART1 |
+
+The buttons use internal pull-ups. Selected LED blinks during mute.
+Mute sends silence and keeps capture running. It is a software control
+the host can reverse. Indicators show selection, not microphone health.
+
+### Power and signal routing
+
+- Use a dedicated low-noise 3.3 V LDO from a suitable 5 V supply for the
+  six mics. Keep its output separate from the board 3V3 rail. Share a
+  continuous ground plane. Follow the LDO datasheet for input and output
+  capacitors and place 100 nF close to each microphone. Keep the SD card
+  and display on a digital supply with adequate transient current.
+- Strap one L/R or SELECT pin per pair low and the other high. Share the
+  pair's WS, BCLK and data. Keep data separate between pairs. Provide a
+  weak pull-down footprint on each data line and check breakout resistors.
+  Verify the exact microphone variants, pin polarities and acoustic ports
+  before PCB fabrication.
+- The breadboard needs no added oscillator. PLLI2S uses the Black Pill’s
+  existing 25 MHz HSE with M=15, N=188 and R=3. Dividers 102, 68, 51
+  and 34 produce the four sample rates with about −34 ppm nominal error.
+  Keep BCLK and WS short over ground.
+  Leave series termination footprints near clock drivers. Avoid long
+  breadboard wires, particularly for SDIO.
+- Pull CMD and D0–D3 up to digital 3.3 V with 10 kΩ each. Use a native
+  socket with local decoupling. A typical SPI-only module omits data pins.
+  Use I2C pull-ups to 3.3 V sized for 400 kHz, accounting for module pull-ups.
+- PA9 and PA10 serve SDIO and I2S5. Do not wire USB VBUS or ID to them.
+  Use SWD without JTAG or trace so PB3 and PB4 remain available.
+
+## Bench checks before PCB fabrication
+
+1. Probe the selected pair’s BCLK and WS. At nominal 48 kHz expect
+   about 3.0719 MHz and 47,998.4 Hz respectively.
+   Only the selected pair is clocked. DMA2 stream 0 serves SPI1 or SPI4,
+   stream 3 serves SPI5. Each start has a 150 ms settling interval.
+2. Insert a test SD card before boot. The display shows SD OK if SD
+   initialization and four-bit negotiation succeed. No filesystem, writes,
+   hot-plug handling, MMC protocol or recording are implemented.
+3. Check USB enumeration with `lsusb -v -d cafe:402e` and find the ALSA
+   device with `arecord -l`. Record each pair using the actual card number,
+   e.g. `arecord -D hw:2,0 -c2 -r48000 -f S24_3LE -d10 pair.wav`.
+4. Confirm left/right separation, sign, noise floor and clock timing on each
+   pair, especially SPH0645. Test S16_LE as well, all four rates, host volume,
+   both mute paths, source changes and sustained capture. Check for missing
+   frames under load. The DMA ring is polled and can overrun if the loop stalls.
