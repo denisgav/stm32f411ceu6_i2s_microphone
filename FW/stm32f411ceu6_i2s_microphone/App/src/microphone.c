@@ -118,20 +118,20 @@ void microphone_poll(void) {
     uint32_t now = HAL_GetTick();
     if (now - last < 5) return;
     last = now;
-    if (pressed(0, HAL_GPIO_ReadPin(NEXT_MIC_GPIO_Port, NEXT_MIC_Pin) == GPIO_PIN_RESET)) {
+    if (pressed(0, HAL_GPIO_ReadPin(BTN_NEXT_MIC_GPIO_Port, BTN_NEXT_MIC_Pin) == GPIO_PIN_RESET)) {
         capture_stop();
         selected = (selected + 1) % 3;
         capture_start();
     }
-    if (pressed(1, HAL_GPIO_ReadPin(MUTE_GPIO_Port, MUTE_Pin) == GPIO_PIN_RESET))
+    if (pressed(1, HAL_GPIO_ReadPin(BTN_MUTE_GPIO_Port, BTN_MUTE_Pin) == GPIO_PIN_RESET))
         usb_microphone_toggle_mute();
     bool muted = usb_microphone_is_muted();
     display_update(selected, muted);
-    bool lit = !muted || now % 500 < 250;
-    HAL_GPIO_WritePin(MIC1_GPIO_Port, MIC1_Pin, selected == 0 && lit);
-    HAL_GPIO_WritePin(MIC2_GPIO_Port, MIC2_Pin, selected == 1 && lit);
-    HAL_GPIO_WritePin(MIC3_GPIO_Port, MIC3_Pin, selected == 2 && lit);
+    HAL_GPIO_WritePin(LED_MUTE_GPIO_Port, LED_MUTE_Pin, muted);
+    HAL_GPIO_WritePin(LED_MIC1_GPIO_Port, LED_MIC1_Pin, selected == 0);
+    HAL_GPIO_WritePin(LED_MIC2_GPIO_Port, LED_MIC2_Pin, selected == 1);
+    HAL_GPIO_WritePin(LED_MIC3_GPIO_Port, LED_MIC3_Pin, selected == 2);
     bool usb = tud_mounted() && !tud_suspended() &&
                (usb_microphone_streaming() || now % 1000 < 500);
-    HAL_GPIO_WritePin(ONBOARD_LED_GPIO_Port, ONBOARD_LED_Pin, !usb);
+    HAL_GPIO_WritePin(LED_ONBOARD_GPIO_Port, LED_ONBOARD_Pin, !usb);
 }

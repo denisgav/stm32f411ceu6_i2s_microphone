@@ -104,6 +104,10 @@ int main(void)
   PeriphCommonClock_Config();
 
   /* USER CODE BEGIN SysInit */
+  // Start the watch crystal without holding up USB if it is absent.
+  HAL_PWR_EnableBkUpAccess();
+  __HAL_RCC_LSE_CONFIG(RCC_LSE_ON);
+  HAL_PWR_DisableBkUpAccess();
 
   /* USER CODE END SysInit */
 
@@ -343,7 +347,7 @@ static void MX_SDIO_SD_Init(void)
 {
 
   /* USER CODE BEGIN SDIO_Init 0 */
-  // The application probes the optional card without fatal errors.
+  // Reserve SDIO pins. App handles the probe only when ENABLE_SD_CARD is set.
   return;
 
   /* USER CODE END SDIO_Init 0 */
@@ -463,46 +467,46 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(ONBOARD_LED_GPIO_Port, ONBOARD_LED_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(LED_ONBOARD_GPIO_Port, LED_ONBOARD_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(MIC1_GPIO_Port, MIC1_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(LED_MIC1_GPIO_Port, LED_MIC1_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, MIC2_Pin|MIC3_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOB, LED_MUTE_Pin|LED_MIC2_Pin|LED_MIC3_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pin : ONBOARD_LED_Pin */
-  GPIO_InitStruct.Pin = ONBOARD_LED_Pin;
+  /*Configure GPIO pin : LED_ONBOARD_Pin */
+  GPIO_InitStruct.Pin = LED_ONBOARD_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(ONBOARD_LED_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(LED_ONBOARD_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : NEXT_MIC_Pin */
-  GPIO_InitStruct.Pin = NEXT_MIC_Pin;
+  /*Configure GPIO pins : BTN_ONBOARD_Pin SD_CARD_DETECT_Pin BTN_NEXT_MIC_Pin */
+  GPIO_InitStruct.Pin = BTN_ONBOARD_Pin|SD_CARD_DETECT_Pin|BTN_NEXT_MIC_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(NEXT_MIC_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : MIC1_Pin */
-  GPIO_InitStruct.Pin = MIC1_Pin;
+  /*Configure GPIO pin : LED_MIC1_Pin */
+  GPIO_InitStruct.Pin = LED_MIC1_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(MIC1_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(LED_MIC1_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : MIC2_Pin MIC3_Pin */
-  GPIO_InitStruct.Pin = MIC2_Pin|MIC3_Pin;
+  /*Configure GPIO pins : LED_MUTE_Pin LED_MIC2_Pin LED_MIC3_Pin */
+  GPIO_InitStruct.Pin = LED_MUTE_Pin|LED_MIC2_Pin|LED_MIC3_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : MUTE_Pin */
-  GPIO_InitStruct.Pin = MUTE_Pin;
+  /*Configure GPIO pin : BTN_MUTE_Pin */
+  GPIO_InitStruct.Pin = BTN_MUTE_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(MUTE_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(BTN_MUTE_GPIO_Port, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 

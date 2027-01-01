@@ -10,3 +10,6 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE inc ${T})
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE CFG_TUSB_MCU=OPT_MCU_STM32F4)
 # Preserve TinyUSB OS_NONE queue copies under optimization.
 target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE -fno-strict-aliasing)
+
+option(ENABLE_SD_CARD "Probe the optional four-bit SD card at startup" OFF)
+target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE ENABLE_SD_CARD=$<BOOL:${ENABLE_SD_CARD}>)

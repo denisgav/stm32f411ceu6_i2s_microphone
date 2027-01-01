@@ -57,18 +57,24 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define ONBOARD_LED_Pin GPIO_PIN_13
-#define ONBOARD_LED_GPIO_Port GPIOC
-#define NEXT_MIC_Pin GPIO_PIN_0
-#define NEXT_MIC_GPIO_Port GPIOA
-#define MIC1_Pin GPIO_PIN_3
-#define MIC1_GPIO_Port GPIOA
-#define MIC2_Pin GPIO_PIN_10
-#define MIC2_GPIO_Port GPIOB
-#define MIC3_Pin GPIO_PIN_14
-#define MIC3_GPIO_Port GPIOB
-#define MUTE_Pin GPIO_PIN_3
-#define MUTE_GPIO_Port GPIOB
+#define LED_ONBOARD_Pin GPIO_PIN_13
+#define LED_ONBOARD_GPIO_Port GPIOC
+#define BTN_ONBOARD_Pin GPIO_PIN_0
+#define BTN_ONBOARD_GPIO_Port GPIOA
+#define SD_CARD_DETECT_Pin GPIO_PIN_2
+#define SD_CARD_DETECT_GPIO_Port GPIOA
+#define LED_MIC1_Pin GPIO_PIN_3
+#define LED_MIC1_GPIO_Port GPIOA
+#define LED_MUTE_Pin GPIO_PIN_2
+#define LED_MUTE_GPIO_Port GPIOB
+#define LED_MIC2_Pin GPIO_PIN_10
+#define LED_MIC2_GPIO_Port GPIOB
+#define LED_MIC3_Pin GPIO_PIN_14
+#define LED_MIC3_GPIO_Port GPIOB
+#define BTN_NEXT_MIC_Pin GPIO_PIN_15
+#define BTN_NEXT_MIC_GPIO_Port GPIOA
+#define BTN_MUTE_Pin GPIO_PIN_3
+#define BTN_MUTE_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

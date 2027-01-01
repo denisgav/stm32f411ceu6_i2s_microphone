@@ -1,21 +1,26 @@
 #include "stm32f4xx_hal.h"
 #include "peripherals.h"
 
+#if ENABLE_SD_CARD
 static SD_HandleTypeDef card;
+static bool sd_ready;
+#endif
 extern I2C_HandleTypeDef hi2c1;
-static bool sd_ready, oled_ready;
+static bool oled_ready;
 enum { OLED = 0x3c << 1 };
 
 void I2C1_EV_IRQHandler(void) { HAL_I2C_EV_IRQHandler(&hi2c1); }
 void I2C1_ER_IRQHandler(void) { HAL_I2C_ER_IRQHandler(&hi2c1); }
 
 void peripherals_init(void) {
+#if ENABLE_SD_CARD
     __HAL_RCC_SDIO_CLK_ENABLE();
     card.Instance = SDIO;
     card.Init.BusWide = SDIO_BUS_WIDE_1B;
     card.Init.ClockDiv = 2; // 12 MHz after identification
     sd_ready = HAL_SD_Init(&card) == HAL_OK &&
                HAL_SD_ConfigWideBusOperation(&card, SDIO_BUS_WIDE_4B) == HAL_OK;
+#endif
 
     // Horizontal addressing, 128x64 panel with internal charge pump.
     uint8_t init[] = {0,0xae,0xd5,0x80,0xa8,63,0xd3,0,0x40,0x8d,0x14,
@@ -67,7 +72,9 @@ void display_update(unsigned input, bool muted) {
     screen[0] = 0x40;
     line(0, (const char *[]){"MIC 1","MIC 2","MIC 3"}[input]);
     line(3, muted ? "MUTE" : "");
+#if ENABLE_SD_CARD
     line(6, sd_ready ? "SD OK" : "SD --");
+#endif
     if (HAL_I2C_Master_Transmit_IT(&hi2c1, OLED, screen, sizeof screen) == HAL_OK)
         previous = state;
 }

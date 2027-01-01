@@ -22,7 +22,7 @@ container. Effective microphone resolution depends on the part.
 CubeMX generates startup, clocks, pin setup and HAL initialization.
 Keep application edits in [App](FW/stm32f411ceu6_i2s_microphone/App) or USER CODE blocks. The generated
 top-level CMakeLists.txt includes App once. TinyUSB owns OTG_FS and its
-interrupt. The application handles optional SD card detection, I2C interrupts,
+interrupt. The application handles I2C interrupts,
 DMA and runtime I²S rate switching. Leave FreeRTOS, USB middleware and
 Cube-generated handlers for those interrupts disabled. Keep the three
 receivers in Philips master receive mode with 24-bit data and 32-bit slots.
@@ -68,21 +68,32 @@ USB/SDIO at 48 MHz. Reserve PA13 and PA14 for SWD.
 | INMP441 pair, I2S1 | WS PA4, BCLK PA5, data PA7 |
 | ICS-43434 pair, I2S4 | WS PB12, BCLK PB13, data PA1 |
 | SPH0645LM4H-B pair, I2S5 | WS PB1, BCLK PB0, data PA10 |
-| I2S_CKIN | Unused, leave PA2 disconnected |
-| Native 3.3 V microSD, four-bit SDIO | CLK PB15, CMD PA6, D0 PB4, D1 PA8, D2 PA9, D3 PB5 |
+| SD_CARD_DETECT | PA2, pulled high, socket switch closes to ground on insertion |
+| LSE crystal | 32.768 kHz between PC14 (OSC32_IN) and PC15 (OSC32_OUT) |
+| Reserved for future four-bit SDIO | CLK PB15, CMD PA6, D0 PB4, D1 PA8, D2 PA9, D3 PB5 |
 | SSD1306, 128×64, address 0x3C | I2C1 SCL PB8, SDA PB9 |
 | USB FS via board connector | DM PA11, DP PA12, software VBUS override |
-| USB indicator | PC13 active low, off when unmounted or suspended, blinking idle, solid streaming |
-| Source LEDs 1, 2, 3 | PA3, PB10, PB14 respectively, each through 1 kΩ and LED to ground |
-| Next pair | PA0 to ground, also the onboard KEY on some boards |
-| Toggle master mute | PB3 to ground, disables use of SWO |
+| LED_ONBOARD (USB) | PC13 active low, off when unmounted or suspended, blinking idle, solid streaming |
+| LED_MIC1, LED_MIC2, LED_MIC3 | PA3, PB10, PB14 respectively, each through 1 kΩ and LED to ground |
+| LED_MUTE | PB2 (BOOT1) through 1 kΩ to LED anode, cathode to ground. Active high. |
+| BTN_ONBOARD | PA0, onboard KEY, reserved for future use |
+| BTN_NEXT_MIC | PA15, momentary switch to ground |
+| BTN_MUTE | PB3 to ground, disables use of SWO |
 | Spare UART | PB6 and PB7 reserved for USART1 |
 
-The buttons use internal pull-ups. Selected LED blinks during mute.
+The buttons use internal pull-ups. SD card detection is reserved for future use.
+Leave PA2 open if no socket is installed. PA2 cannot simultaneously serve as I2S_CKIN.
+The selected microphone LED stays on. LED_MUTE lights for button or USB host mute.
+Keep the BOOT1 pull-down in place and avoid pulling PB2 high during reset.
 Mute sends silence and keeps capture running. It is a software control
 the host can reverse. Indicators show selection, not microphone health.
 
 ### Power and signal routing
+
+- Check the Black Pill for a fitted 32.768 kHz crystal before adding parts.
+  Use only one crystal with its matched load capacitors, close to the MCU.
+  Keep PC14 and PC15 off long breadboard jumpers. LSE is independent of audio.
+  Startup continues while LSE stabilizes. Check RCC_BDCR.LSERDY in the debugger.
 
 - Use a dedicated low-noise 3.3 V LDO from a suitable 5 V supply for the
   six mics. Keep its output separate from the board 3V3 rail. Share a
@@ -94,7 +105,7 @@ the host can reverse. Indicators show selection, not microphone health.
   weak pull-down footprint on each data line and check breakout resistors.
   Verify the exact microphone variants, pin polarities and acoustic ports
   before PCB fabrication.
-- The breadboard needs no added oscillator. PLLI2S uses the Black Pill’s
+- Audio needs no added oscillator. PLLI2S uses the Black Pill’s
   existing 25 MHz HSE with M=15, N=188 and R=3. Dividers 102, 68, 51
   and 34 produce the four sample rates with about −34 ppm nominal error.
   Keep BCLK and WS short over ground.
@@ -104,7 +115,7 @@ the host can reverse. Indicators show selection, not microphone health.
   socket with local decoupling. A typical SPI-only module omits data pins.
   Use I2C pull-ups to 3.3 V sized for 400 kHz, accounting for module pull-ups.
 - PA9 and PA10 serve SDIO and I2S5. Do not wire USB VBUS or ID to them.
-  Use SWD without JTAG or trace so PB3 and PB4 remain available.
+  Use SWD without JTAG or trace so PA15, PB3 and PB4 remain available.
 
 ## Bench checks before PCB fabrication
 
@@ -112,9 +123,9 @@ the host can reverse. Indicators show selection, not microphone health.
    about 3.0719 MHz and 47,998.4 Hz respectively.
    Only the selected pair is clocked. DMA2 stream 0 serves SPI1 or SPI4,
    stream 3 serves SPI5. Each start has a 150 ms settling interval.
-2. Insert a test SD card before boot. The display shows SD OK if SD
-   initialization and four-bit negotiation succeed. No filesystem, writes,
-   hot-plug handling, MMC protocol or recording are implemented.
+2. Leave the SD socket disconnected. The default build skips SD initialization
+   and hides the SD status line. CubeMX retains all six SDIO pins. To restore
+   the startup probe, configure with `-DENABLE_SD_CARD=ON` and rebuild.
 3. Check USB enumeration with `lsusb -v -d cafe:402e` and find the ALSA
    device with `arecord -l`. Record each pair using the actual card number,
    e.g. `arecord -D hw:2,0 -c2 -r48000 -f S24_3LE -d10 pair.wav`.
