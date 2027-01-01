@@ -1,3 +1,3 @@
 #pragma once
-void microphone_init(void);
-void microphone_poll(void);
+void capture_task(void);
+void usb_task(void);

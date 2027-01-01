@@ -56,7 +56,12 @@ extern "C" {
 #endif
 
 #ifndef CFG_TUSB_OS
-#define CFG_TUSB_OS           OPT_OS_NONE
+#define CFG_TUSB_OS           OPT_OS_FREERTOS
+#endif
+
+// CubeF4 ships FreeRTOS 10 without the tick conversion TinyUSB uses.
+#ifndef pdTICKS_TO_MS
+#define pdTICKS_TO_MS(ticks) ((uint32_t)(((uint64_t)(ticks) * 1000u) / configTICK_RATE_HZ))
 #endif
 
 #ifndef CFG_TUSB_DEBUG

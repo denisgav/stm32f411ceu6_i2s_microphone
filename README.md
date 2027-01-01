@@ -22,10 +22,31 @@ container. Effective microphone resolution depends on the part.
 CubeMX generates startup, clocks, pin setup and HAL initialization.
 Keep application edits in [App](FW/stm32f411ceu6_i2s_microphone/App) or USER CODE blocks. The generated
 top-level CMakeLists.txt includes App once. TinyUSB owns OTG_FS and its
-interrupt. The application handles I2C interrupts,
-DMA and runtime I²S rate switching. Leave FreeRTOS, USB middleware and
-Cube-generated handlers for those interrupts disabled. Keep the three
+interrupt at priority 6. Leave the ST USB device stack and Cube-generated
+OTG_FS interrupt handler disabled. Keep FreeRTOS CMSIS-RTOS v2 enabled,
+SysTick at 1 kHz for FreeRTOS and TIM2 as the HAL time base. Keep the three
 receivers in Philips master receive mode with 24-bit data and 32-bit slots.
+
+## Audio and display tasks
+
+| FreeRTOS thread | Priority | Work |
+| --- | --- | --- |
+| captureTask | High | Poll circular DMA every millisecond and push complete stereo frames into the ring buffer |
+| usbTask | Above normal | Service TinyUSB, apply master volume and mute, send PCM, poll controls and drive LEDs |
+| displayTask | Normal | Initialize the SSD1306 and refresh the latest status over I²C1 |
+
+The ring buffer and gain table come from the Pico project's common library.
+The ring uses atomic indices and holds 512 stereo frames (10.7 ms at 48 kHz).
+Overflow drops a whole frame and increments `capture_dropped_frames`. The
+signed UAC2 gain range is −90 to 0 dB in 1 dB steps. Mute sends zeros.
+The USB task pauses task scheduling briefly when changing I²S source or
+rate, resets the DMA cursor and discards stale samples.
+
+The display driver is the local STM32F401 headset version of
+[stm32-ssd1306](https://github.com/afiskon/stm32-ssd1306), adapted for
+bounded I²C writes. The USB task overwrites a one-item status queue without
+waiting for the panel. The display task retries failed connections after
+one second. Probe and refresh timing should be checked on the breadboard.
 
 ## Build and check from a terminal
 
@@ -42,6 +63,9 @@ cmake -S "$project" -B build/blackpill -G Ninja -DCMAKE_BUILD_TYPE=Debug \
 cmake --build build/blackpill
 python3 $project/App/tests/control_host_test.py
 python3 $project/App/tests/image.py
+python3 $project/App/tests/display_host_test.py
+gcc -std=c11 -O2 -pthread -Wall -Werror -I$project/App/inc $project/App/tests/audio.c \
+  $project/App/src/ring_buf.c $project/App/src/volume_ctrl.c -o build/test_audio && build/test_audio
 gcc -Wall -Werror -I$project/App/inc $project/App/tests/pcm.c -o build/test_pcm && build/test_pcm
 ```
 
@@ -132,4 +156,8 @@ the host can reverse. Indicators show selection, not microphone health.
 4. Confirm left/right separation, sign, noise floor and clock timing on each
    pair, especially SPH0645. Test S16_LE as well, all four rates, host volume,
    both mute paths, source changes and sustained capture. Check for missing
-   frames under load. The DMA ring is polled and can overrun if the loop stalls.
+   frames under load. The DMA buffer can overrun if capture stalls for
+   5.33 ms at 48 kHz. This is separate from software ring overflow.
+5. Start with the OLED disconnected, record at 48 kHz, then repeat with
+   the display attached and change host gain continuously. Check for audio
+   gaps, USB dropouts and increases in `capture_dropped_frames` while streaming.

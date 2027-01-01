@@ -89,7 +89,7 @@ void usb_microphone_toggle_mute(void)
 
 void usb_microphone_task()
 {
-	tud_task_ext(0, false); // tinyusb device task
+	tud_task_ext(1, false); // Sleep until a USB event or the next millisecond.
     // UAC2 CUR notification: class-specific interface request, master mute.
     // Retry if the previous interrupt transfer is still busy. No notification
     // is echoed for host SET_CUR requests.
@@ -158,7 +158,7 @@ void tud_resume_cb(void)
 // Application Callback API Implementations
 //--------------------------------------------------------------------+
 
-// Capture is produced in the main loop, not the USB ISR.
+// The capture task supplies frames through the shared ring buffer.
 
 bool usb_microphone_streaming(void) { return streaming && tud_audio_mounted() && !tud_suspended(); }
 

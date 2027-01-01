@@ -1,9 +1,10 @@
 """Check actual linked descriptors and startup vectors after building."""
 from pathlib import Path
 import subprocess
+import sys
 import struct
 
-build = Path(__file__).resolve().parents[4] / 'build' / 'blackpill'
+build = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[4] / 'build' / 'blackpill'
 image = (build / 'mic.bin').read_bytes()
 symbols = {}
 for line in subprocess.check_output(['arm-none-eabi-nm', '-S', build / 'stm32f411ceu6_i2s_microphone.elf'], text=True).splitlines():
@@ -17,8 +18,12 @@ def data(name):
     return image[offset:offset+size]
 
 for irq, name in [(15,'SysTick_Handler'), (16+67,'OTG_FS_IRQHandler'),
-                  (16+31,'I2C1_EV_IRQHandler'), (16+32,'I2C1_ER_IRQHandler')]:
+                  (11,'SVC_Handler'), (14,'PendSV_Handler'), (16+28,'TIM2_IRQHandler')]:
     assert struct.unpack_from('<I', image, 4*irq)[0] == symbols[name][0] | 1
+
+for name in ('vTaskStartScheduler', 'usb_task', 'capture_task', 'display_task',
+             'ssd1306_UpdateScreen', 'vol_to_db_convert_enc', 'ringbuf_push', 'ringbuf_pop'):
+    assert name in symbols, name
 
 assert data('desc_device')[8:12] == bytes.fromhex('fe ca 2e 40')
 cfg = data('desc_configuration')
