@@ -1,4 +1,5 @@
 #include "main.h"
+#include "controls.h"
 #include "microphone.h"
 #include "usb_microphone.h"
 #include "pcm.h"
@@ -33,6 +34,9 @@ static volatile uint16_t dma_words[1024];
 static unsigned cursor;
 static uint32_t ready_at;
 static bool warming;
+static uint32_t last_progress;
+static atomic_bool short_write;
+static indicator_t clip_led, error_led;
 
 static void capture_start(void) {
     const input_t *in = &inputs[selected];
@@ -54,7 +58,8 @@ static void capture_start(void) {
               DMA_SxCR_PSIZE_0 | DMA_SxCR_MSIZE_0 | DMA_SxCR_CIRC | DMA_SxCR_EN;
     cursor = 0;
     warming = true;
-    ready_at = HAL_GetTick() + 150; // allow microphones to wake after clock stop
+    last_progress = HAL_GetTick();
+    ready_at = last_progress + 150; // allow microphones to wake after clock stop
     spi->CR2 = SPI_CR2_RXDMAEN;
     spi->I2SCFGR |= SPI_I2SCFGR_I2SE;
 }
@@ -107,19 +112,28 @@ void capture_task(void) {
     for (;;) {
         vTaskDelay(1);
         unsigned head = (1024 - inputs[selected].dma->NDTR) & 1020;
-        if ((int32_t)(HAL_GetTick() - ready_at) >= 0) warming = false;
+        uint32_t now = HAL_GetTick();
+        if (warming && (int32_t)(now - ready_at) >= 0) warming = false;
+        if (cursor != head) last_progress = now;
+        bool error = atomic_exchange(&short_write, false) || now - last_progress >= 10 ||
+                     (inputs[selected].spi->SR & SPI_SR_OVR);
+        bool clip = false;
         while (cursor != head) {
             if (ringbuf_available_space(&fifo) >= 2 * sizeof(uint32_t)) {
                 for (unsigned ch = 0; ch < 2; ++ch) {
                     unsigned i = cursor + 2 * ch;
                     uint32_t word = ((uint32_t)dma_words[i] << 16) | dma_words[i+1];
+                    if (!warming && near_clip(word)) clip = true;
                     ringbuf_push(&fifo, warming ? 0 : word);
                 }
             } else {
                 ++capture_dropped_frames;
+                error = true;
             }
             cursor = (cursor + 4) & 1023;
         }
+        HAL_GPIO_WritePin(LED_CLIP_GPIO_Port, LED_CLIP_Pin, hold_led(&clip_led, clip, now, 300));
+        HAL_GPIO_WritePin(LED_ERROR_GPIO_Port, LED_ERROR_Pin, hold_led(&error_led, error, now, 1000));
     }
 }
 
@@ -143,13 +157,11 @@ static void pump(void) {
         if (!ringbuf_pop(&fifo, &word)) return;
         n += pack_sample(pcm + n, word >> 16, (uint16_t)word, bits, scale);
     }
-    tud_audio_write(pcm, n);
+    if (tud_audio_write(pcm, n) != n) atomic_store(&short_write, true);
 }
 
-static bool pressed(unsigned key, bool down) {
-    static uint8_t history[2];
-    history[key] = (history[key] << 1) | down;
-    return history[key] == 0x0f;
+static bool pressed(button_t *key, GPIO_TypeDef *port, uint16_t pin) {
+    return button_pressed(key, HAL_GPIO_ReadPin(port, pin) == GPIO_PIN_RESET);
 }
 
 static void usb_init(void) {
@@ -167,11 +179,14 @@ static void poll_controls(void) {
     uint32_t now = HAL_GetTick();
     if (now - last < 5) return;
     last = now;
-    if (pressed(0, HAL_GPIO_ReadPin(BTN_NEXT_MIC_GPIO_Port, BTN_NEXT_MIC_Pin) == GPIO_PIN_RESET)) {
+    static button_t next, mute_key, up, down;
+    if (pressed(&next, BTN_NEXT_MIC_GPIO_Port, BTN_NEXT_MIC_Pin))
         restart((selected + 1) % 3, rate);
-    }
-    if (pressed(1, HAL_GPIO_ReadPin(BTN_MUTE_GPIO_Port, BTN_MUTE_Pin) == GPIO_PIN_RESET))
+    if (pressed(&mute_key, BTN_MUTE_GPIO_Port, BTN_MUTE_Pin))
         usb_microphone_toggle_mute();
+    bool inc = pressed(&up, BTN_VOL_UP_GPIO_Port, BTN_VOL_UP_Pin);
+    bool dec = pressed(&down, BTN_VOL_DOWN_GPIO_Port, BTN_VOL_DOWN_Pin);
+    if (inc != dec) usb_microphone_adjust_volume(inc ? 1 : -1);
     bool muted = usb_microphone_is_muted();
     display_state_t state = {
         .input = selected, .rate = rate, .bits = bits,

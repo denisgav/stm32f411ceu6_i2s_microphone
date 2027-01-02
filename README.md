@@ -84,31 +84,57 @@ descriptor. USB suspend power compliance has not been tested.
 
 Check your board revision against the [Black Pill schematic](https://stm32-base.org/assets/pdf/boards/original-schematic-STM32F411CEU6_WeAct_Black_Pill_V2.0.pdf).
 Use a board with a 25 MHz HSE and **no optional SPI flash fitted**. Flash
-shares lines with I2S1 and SDIO. The main PLL runs the core at 96 MHz and
-USB/SDIO at 48 MHz. Reserve PA13 and PA14 for SWD.
+shares lines with I2S1 and BTN_VOL_DOWN. The main PLL runs the core at 96 MHz and
+USB at 48 MHz. Reserve PA13 and PA14 for SWD.
 
 | Function | Black Pill pins |
 | --- | --- |
 | INMP441 pair, I2S1 | WS PA4, BCLK PA5, data PA7 |
 | ICS-43434 pair, I2S4 | WS PB12, BCLK PB13, data PA1 |
 | SPH0645LM4H-B pair, I2S5 | WS PB1, BCLK PB0, data PA10 |
-| SD_CARD_DETECT | PA2, pulled high, socket switch closes to ground on insertion |
+| WS2812_DATA | PA6 reserved, held low. TIM3_CH1 is available for a future driver |
 | LSE crystal | 32.768 kHz between PC14 (OSC32_IN) and PC15 (OSC32_OUT) |
-| Reserved for future four-bit SDIO | CLK PB15, CMD PA6, D0 PB4, D1 PA8, D2 PA9, D3 PB5 |
+| Spare | PA2 and PB2 (BOOT1, keep its pull-down) |
 | SSD1306, 128×64, address 0x3C | I2C1 SCL PB8, SDA PB9 |
 | USB FS via board connector | DM PA11, DP PA12, software VBUS override |
 | LED_ONBOARD (USB) | PC13 active low, off when unmounted or suspended, blinking idle, solid streaming |
-| LED_MIC1, LED_MIC2, LED_MIC3 | PA3, PB10, PB14 respectively, each through 1 kΩ and LED to ground |
-| LED_MUTE | PB2 (BOOT1) through 1 kΩ to LED anode, cathode to ground. Active high. |
+| LED_MIC1 | PA3, beside the INMP441 pair |
+| LED_MIC2 | PB14, beside the ICS-43434 pair |
+| LED_MIC3 | PB10, beside the SPH0645 pair |
+| LED_MUTE | PB15, master mute active |
+| LED_CLIP | PA8, raw input near full scale |
+| LED_ERROR | PA9, capture or transfer fault |
 | BTN_ONBOARD | PA0, onboard KEY, reserved for future use |
-| BTN_NEXT_MIC | PA15, momentary switch to ground |
-| BTN_MUTE | PB3 to ground, disables use of SWO |
+| BTN_NEXT_MIC | PA15, cycle input |
+| BTN_MUTE | PB3, toggle master mute |
+| BTN_VOL_DOWN | PB4, decrease master volume 1 dB |
+| BTN_VOL_UP | PB5, increase master volume 1 dB |
 | Spare UART | PB6 and PB7 reserved for USART1 |
 
-The buttons use internal pull-ups. SD card detection is reserved for future use.
-Leave PA2 open if no socket is installed. PA2 cannot simultaneously serve as I2S_CKIN.
-The selected microphone LED stays on. LED_MUTE lights for button or USB host mute.
-Keep the BOOT1 pull-down in place and avoid pulling PB2 high during reset.
+### PCB routing
+
+Place the switches and indicators in header order to reduce crossings.
+On the Black Pill V2.0 header, the two groups are separated by PA10–PA12.
+
+```text
+PB12  PB13  PB14  [PB15  PA8   PA9]   PA10  PA11  PA12  [PA15  PB3   PB4   PB5]  PB6 ...
+ WS4   CK4  MIC2  [MUTE  CLIP  ERR]    SD5   D−    D+   [NEXT  MUTE   −     + ]
+                   status LEDs                            buttons
+```
+
+Use one normally open switch to ground per button. Internal pull-ups and
+20 ms debounce are enabled. Volume changes once per press, from −90 to
+0 dB, and the device notifies the USB host. At the default 0 dB, press
+volume down first. Wire each external LED from GPIO through its own 1 kΩ
+resistor to the anode, with the cathode grounded.
+
+The source LED stays lit during mute. The clip indicator holds for 300 ms
+when either input channel reaches approximately −1 dBFS before volume or
+mute. The error LED holds for one second after a DMA stall, I²S overrun,
+full audio ring or short USB audio write. Fatal HAL errors light it steadily.
+The WS2812 output is reserved only. Route it away from microphone clocks
+and provide a footprint for a suitable logic-level buffer.
+
 Mute sends silence and keeps capture running. It is a software control
 the host can reverse. Indicators show selection, not microphone health.
 
@@ -122,8 +148,7 @@ the host can reverse. Indicators show selection, not microphone health.
 - Use a dedicated low-noise 3.3 V LDO from a suitable 5 V supply for the
   six mics. Keep its output separate from the board 3V3 rail. Share a
   continuous ground plane. Follow the LDO datasheet for input and output
-  capacitors and place 100 nF close to each microphone. Keep the SD card
-  and display on a digital supply with adequate transient current.
+  capacitors and place 100 nF close to each microphone. Keep the display on a digital supply with adequate transient current.
 - Strap one L/R or SELECT pin per pair low and the other high. Share the
   pair's WS, BCLK and data. Keep data separate between pairs. Provide a
   weak pull-down footprint on each data line and check breakout resistors.
@@ -133,12 +158,9 @@ the host can reverse. Indicators show selection, not microphone health.
   existing 25 MHz HSE with M=15, N=188 and R=3. Dividers 102, 68, 51
   and 34 produce the four sample rates with about −34 ppm nominal error.
   Keep BCLK and WS short over ground.
-  Leave series termination footprints near clock drivers. Avoid long
-  breadboard wires, particularly for SDIO.
-- Pull CMD and D0–D3 up to digital 3.3 V with 10 kΩ each. Use a native
-  socket with local decoupling. A typical SPI-only module omits data pins.
-  Use I2C pull-ups to 3.3 V sized for 400 kHz, accounting for module pull-ups.
-- PA9 and PA10 serve SDIO and I2S5. Do not wire USB VBUS or ID to them.
+  Leave series termination footprints near clock drivers.
+- Use I2C pull-ups to 3.3 V sized for 400 kHz, accounting for module pull-ups.
+- PA9 and PA10 serve LED_ERROR and I2S5. Do not wire USB VBUS or ID to them.
   Use SWD without JTAG or trace so PA15, PB3 and PB4 remain available.
 
 ## Bench checks before PCB fabrication
@@ -147,9 +169,8 @@ the host can reverse. Indicators show selection, not microphone health.
    about 3.0719 MHz and 47,998.4 Hz respectively.
    Only the selected pair is clocked. DMA2 stream 0 serves SPI1 or SPI4,
    stream 3 serves SPI5. Each start has a 150 ms settling interval.
-2. Leave the SD socket disconnected. The default build skips SD initialization
-   and hides the SD status line. CubeMX retains all six SDIO pins. To restore
-   the startup probe, configure with `-DENABLE_SD_CARD=ON` and rebuild.
+2. Check selection and mute LEDs, then press volume down and up. Confirm
+   the display and host control follow. No strip data should appear on PA6.
 3. Check USB enumeration with `lsusb -v -d cafe:402e` and find the ALSA
    device with `arecord -l`. Record each pair using the actual card number,
    e.g. `arecord -D hw:2,0 -c2 -r48000 -f S24_3LE -d10 pair.wav`.

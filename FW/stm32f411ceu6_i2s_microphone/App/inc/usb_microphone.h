@@ -27,6 +27,7 @@ bool usb_microphone_streaming(void);
 // notify the host through the UAC2 AudioControl interrupt endpoint.
 void usb_microphone_set_mute(bool muted);
 void usb_microphone_toggle_mute(void);
+void usb_microphone_adjust_volume(int8_t step_db);
 bool usb_microphone_is_muted(void); // true if master mute is active
 
 // Callback functions:

@@ -13,7 +13,7 @@ static uint32_t current_sample_rate = CFG_TUD_AUDIO_FUNC_1_MAX_SAMPLE_RATE;
 //----------------------------------------
 
 static bool streaming;
-static bool mute_notification_pending;
+static bool mute_notification_pending, volume_notification_pending;
 // Audio controls
 // Current states
 bool mute[CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_TX + 1];                  // +1 for master channel 0
@@ -31,6 +31,7 @@ void usb_microphone_init()
 
   // Init values
   streaming = false;
+  volume_notification_pending = false;
   mute_notification_pending = false;
 
   for(int ch_idx=0; ch_idx<(CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_TX + 1); ch_idx++)
@@ -87,22 +88,43 @@ void usb_microphone_toggle_mute(void)
   usb_microphone_set_mute(!usb_microphone_is_muted());
 }
 
+static void set_master_volume(int32_t db256, bool local)
+{
+    if (db256 < -90 * 256) db256 = -90 * 256;
+    if (db256 > 0) db256 = 0;
+    int16_t value = (int16_t)(-(((-db256 + 128) / 256) * 256));
+    if (local && volume[0] == (uint16_t)value) return;
+    volume[0] = (uint16_t)value;
+    volume_notification_pending = local;
+    if (usb_microphone_volume_set_handler)
+        usb_microphone_volume_set_handler(0, value);
+}
+
+void usb_microphone_adjust_volume(int8_t step_db)
+{
+    set_master_volume((int16_t)volume[0] + step_db * 256, true);
+}
+
 void usb_microphone_task()
 {
 	tud_task_ext(1, false); // Sleep until a USB event or the next millisecond.
-    // UAC2 CUR notification: class-specific interface request, master mute.
+    // UAC2 CUR notification: class-specific interface request, master mute or volume.
     // Retry if the previous interrupt transfer is still busy. No notification
     // is echoed for host SET_CUR requests.
-    if (mute_notification_pending && tud_mounted() && !tud_suspended()) {
+    if ((mute_notification_pending || volume_notification_pending) && tud_mounted() && !tud_suspended()) {
+      uint16_t control = mute_notification_pending ? AUDIO20_FU_CTRL_MUTE : AUDIO20_FU_CTRL_VOLUME;
       const audio_interrupt_data_t event = {
         .v2 = {
           .bInfo = 0, // class-specific, interface recipient
           .bAttribute = AUDIO20_CS_REQ_CUR,
-          .wValue = tu_htole16(AUDIO20_FU_CTRL_MUTE << 8),
+          .wValue = tu_htole16(control << 8),
           .wIndex = tu_htole16((UAC2_ENTITY_MIC_FEATURE_UNIT << 8) | ITF_NUM_AUDIO_CONTROL)
         }
       };
-      if (tud_audio_int_write(&event)) mute_notification_pending = false;
+      if (tud_audio_int_write(&event)) {
+          if (control == AUDIO20_FU_CTRL_MUTE) mute_notification_pending = false;
+          else volume_notification_pending = false;
+      }
     }
 }
 
@@ -236,11 +258,7 @@ static bool audio_set_entity_request(uint8_t rhport, tusb_control_request_t cons
     }
     if (ctrl == AUDIO20_FU_CTRL_VOLUME && req->wLength == 2) {
         int32_t db = (int16_t)((uint16_t)buf[0] | ((uint16_t)buf[1] << 8));
-        if (db < -90 * 256) db = -90 * 256;
-        if (db > 0) db = 0;
-        int16_t v = (int16_t)(-(((-db + 128) / 256) * 256));
-        volume[0] = (uint16_t)v;
-        if (usb_microphone_volume_set_handler) usb_microphone_volume_set_handler(0, v);
+        set_master_volume(db, false);
         return true;
     }
     return false;

@@ -61,20 +61,28 @@ void Error_Handler(void);
 #define LED_ONBOARD_GPIO_Port GPIOC
 #define BTN_ONBOARD_Pin GPIO_PIN_0
 #define BTN_ONBOARD_GPIO_Port GPIOA
-#define SD_CARD_DETECT_Pin GPIO_PIN_2
-#define SD_CARD_DETECT_GPIO_Port GPIOA
 #define LED_MIC1_Pin GPIO_PIN_3
 #define LED_MIC1_GPIO_Port GPIOA
-#define LED_MUTE_Pin GPIO_PIN_2
-#define LED_MUTE_GPIO_Port GPIOB
-#define LED_MIC2_Pin GPIO_PIN_10
-#define LED_MIC2_GPIO_Port GPIOB
-#define LED_MIC3_Pin GPIO_PIN_14
+#define WS2812_DATA_Pin GPIO_PIN_6
+#define WS2812_DATA_GPIO_Port GPIOA
+#define LED_MIC3_Pin GPIO_PIN_10
 #define LED_MIC3_GPIO_Port GPIOB
+#define LED_MIC2_Pin GPIO_PIN_14
+#define LED_MIC2_GPIO_Port GPIOB
+#define LED_MUTE_Pin GPIO_PIN_15
+#define LED_MUTE_GPIO_Port GPIOB
+#define LED_CLIP_Pin GPIO_PIN_8
+#define LED_CLIP_GPIO_Port GPIOA
+#define LED_ERROR_Pin GPIO_PIN_9
+#define LED_ERROR_GPIO_Port GPIOA
 #define BTN_NEXT_MIC_Pin GPIO_PIN_15
 #define BTN_NEXT_MIC_GPIO_Port GPIOA
 #define BTN_MUTE_Pin GPIO_PIN_3
 #define BTN_MUTE_GPIO_Port GPIOB
+#define BTN_VOL_DOWN_Pin GPIO_PIN_4
+#define BTN_VOL_DOWN_GPIO_Port GPIOB
+#define BTN_VOL_UP_Pin GPIO_PIN_5
+#define BTN_VOL_UP_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

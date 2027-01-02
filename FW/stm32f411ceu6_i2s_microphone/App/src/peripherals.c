@@ -7,10 +7,6 @@
 #include <stdio.h>
 
 static QueueHandle_t updates;
-#if ENABLE_SD_CARD
-static SD_HandleTypeDef card;
-static bool sd_ready;
-#endif
 
 void display_queue_init(void) {
     updates = xQueueCreate(1, sizeof(display_state_t));
@@ -41,22 +37,10 @@ static void draw(const display_state_t *state) {
     ssd1306_WriteString(text, Font_7x10, White);
     ssd1306_SetCursor(0, 54);
     ssd1306_WriteString(state->streaming ? "USB STREAM" : "USB IDLE", Font_6x8, White);
-#if ENABLE_SD_CARD
-    ssd1306_SetCursor(86, 54);
-    ssd1306_WriteString(sd_ready ? "SD OK" : "SD --", Font_6x8, White);
-#endif
     ssd1306_UpdateScreen();
 }
 
 void display_task(void) {
-#if ENABLE_SD_CARD
-    __HAL_RCC_SDIO_CLK_ENABLE();
-    card.Instance = SDIO;
-    card.Init.BusWide = SDIO_BUS_WIDE_1B;
-    card.Init.ClockDiv = 2; // 12 MHz after identification
-    sd_ready = HAL_SD_Init(&card) == HAL_OK &&
-               HAL_SD_ConfigWideBusOperation(&card, SDIO_BUS_WIDE_4B) == HAL_OK;
-#endif
 
     display_state_t state;
     xQueueReceive(updates, &state, portMAX_DELAY);

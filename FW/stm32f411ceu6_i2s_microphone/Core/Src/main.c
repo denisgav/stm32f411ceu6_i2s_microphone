@@ -49,8 +49,6 @@ I2S_HandleTypeDef hi2s1;
 I2S_HandleTypeDef hi2s4;
 I2S_HandleTypeDef hi2s5;
 
-SD_HandleTypeDef hsd;
-
 UART_HandleTypeDef huart1;
 
 PCD_HandleTypeDef hpcd_USB_OTG_FS;
@@ -88,7 +86,6 @@ static void MX_I2C1_Init(void);
 static void MX_I2S1_Init(void);
 static void MX_I2S4_Init(void);
 static void MX_I2S5_Init(void);
-static void MX_SDIO_SD_Init(void);
 static void MX_USART1_UART_Init(void);
 static void MX_USB_OTG_FS_PCD_Init(void);
 void StartDisplayTask(void *argument);
@@ -144,7 +141,6 @@ int main(void)
   MX_I2S1_Init();
   MX_I2S4_Init();
   MX_I2S5_Init();
-  MX_SDIO_SD_Init();
   MX_USART1_UART_Init();
   MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
@@ -406,44 +402,6 @@ static void MX_I2S5_Init(void)
 }
 
 /**
-  * @brief SDIO Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_SDIO_SD_Init(void)
-{
-
-  /* USER CODE BEGIN SDIO_Init 0 */
-  // Reserve SDIO pins. App handles the probe only when ENABLE_SD_CARD is set.
-  return;
-
-  /* USER CODE END SDIO_Init 0 */
-
-  /* USER CODE BEGIN SDIO_Init 1 */
-
-  /* USER CODE END SDIO_Init 1 */
-  hsd.Instance = SDIO;
-  hsd.Init.ClockEdge = SDIO_CLOCK_EDGE_RISING;
-  hsd.Init.ClockBypass = SDIO_CLOCK_BYPASS_DISABLE;
-  hsd.Init.ClockPowerSave = SDIO_CLOCK_POWER_SAVE_DISABLE;
-  hsd.Init.BusWide = SDIO_BUS_WIDE_1B;
-  hsd.Init.HardwareFlowControl = SDIO_HARDWARE_FLOW_CONTROL_DISABLE;
-  hsd.Init.ClockDiv = 0;
-  if (HAL_SD_Init(&hsd) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if (HAL_SD_ConfigWideBusOperation(&hsd, SDIO_BUS_WIDE_4B) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN SDIO_Init 2 */
-
-  /* USER CODE END SDIO_Init 2 */
-
-}
-
-/**
   * @brief USART1 Initialization Function
   * @param None
   * @retval None
@@ -537,10 +495,10 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(LED_ONBOARD_GPIO_Port, LED_ONBOARD_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(LED_MIC1_GPIO_Port, LED_MIC1_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOA, LED_MIC1_Pin|WS2812_DATA_Pin|LED_CLIP_Pin|LED_ERROR_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, LED_MUTE_Pin|LED_MIC2_Pin|LED_MIC3_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOB, LED_MIC3_Pin|LED_MIC2_Pin|LED_MUTE_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin : LED_ONBOARD_Pin */
   GPIO_InitStruct.Pin = LED_ONBOARD_Pin;
@@ -549,31 +507,31 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(LED_ONBOARD_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : BTN_ONBOARD_Pin SD_CARD_DETECT_Pin BTN_NEXT_MIC_Pin */
-  GPIO_InitStruct.Pin = BTN_ONBOARD_Pin|SD_CARD_DETECT_Pin|BTN_NEXT_MIC_Pin;
+  /*Configure GPIO pins : BTN_ONBOARD_Pin BTN_NEXT_MIC_Pin */
+  GPIO_InitStruct.Pin = BTN_ONBOARD_Pin|BTN_NEXT_MIC_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : LED_MIC1_Pin */
-  GPIO_InitStruct.Pin = LED_MIC1_Pin;
+  /*Configure GPIO pins : LED_MIC1_Pin WS2812_DATA_Pin LED_CLIP_Pin LED_ERROR_Pin */
+  GPIO_InitStruct.Pin = LED_MIC1_Pin|WS2812_DATA_Pin|LED_CLIP_Pin|LED_ERROR_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(LED_MIC1_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : LED_MUTE_Pin LED_MIC2_Pin LED_MIC3_Pin */
-  GPIO_InitStruct.Pin = LED_MUTE_Pin|LED_MIC2_Pin|LED_MIC3_Pin;
+  /*Configure GPIO pins : LED_MIC3_Pin LED_MIC2_Pin LED_MUTE_Pin */
+  GPIO_InitStruct.Pin = LED_MIC3_Pin|LED_MIC2_Pin|LED_MUTE_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : BTN_MUTE_Pin */
-  GPIO_InitStruct.Pin = BTN_MUTE_Pin;
+  /*Configure GPIO pins : BTN_MUTE_Pin BTN_VOL_DOWN_Pin BTN_VOL_UP_Pin */
+  GPIO_InitStruct.Pin = BTN_MUTE_Pin|BTN_VOL_DOWN_Pin|BTN_VOL_UP_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(BTN_MUTE_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
@@ -658,6 +616,11 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
+  // A clock failure may occur before the generated GPIO setup.
+  __HAL_RCC_GPIOA_CLK_ENABLE();
+  GPIO_InitTypeDef fault = { .Pin = LED_ERROR_Pin, .Mode = GPIO_MODE_OUTPUT_PP };
+  HAL_GPIO_Init(LED_ERROR_GPIO_Port, &fault);
+  HAL_GPIO_WritePin(LED_ERROR_GPIO_Port, LED_ERROR_Pin, GPIO_PIN_SET);
   /* User can add his own implementation to report the HAL error return state */
   __disable_irq();
   while (1)

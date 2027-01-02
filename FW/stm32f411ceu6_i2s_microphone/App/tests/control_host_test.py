@@ -59,6 +59,23 @@ int main(void){
  usb_microphone_toggle_mute();assert(usb_microphone_is_muted()&&callbacks==1);busy=true;usb_microphone_task();assert(attempts==1&&mute_notification_pending);busy=false;suspended=true;usb_microphone_task();assert(attempts==1);suspended=false;usb_microphone_task();assert(attempts==2&&!mute_notification_pending);assert(!memcmp(notification,(uint8_t[]){0,1,0,1,0,2},6));
  r.wValue=0x0100;r.wLength=1;r.bRequest=1;assert(tud_audio_get_req_entity_cb(0,&r)&&response[0]==1);b[0]=0;assert(tud_audio_set_req_entity_cb(0,&r,b)&&!usb_microphone_is_muted());usb_microphone_task();assert(attempts==2);
  usb_microphone_set_mute(true);assert(mute_notification_pending);assert(tud_audio_set_req_entity_cb(0,&r,b)&&!mute_notification_pending);usb_microphone_task();assert(attempts==2);
+ usb_microphone_adjust_volume(1);
+ assert(last_gain == -20*256 && volume_notification_pending);
+ usb_microphone_task();
+ assert(!volume_notification_pending && !memcmp(notification,(uint8_t[]){0,1,0,2,0,2},6));
+ usb_microphone_adjust_volume(-1);
+ assert(last_gain == -21*256);
+ r.wValue=0x0200; r.wLength=2; put_le16(b,0);
+ assert(tud_audio_set_req_entity_cb(0,&r,b) && !volume_notification_pending);
+ usb_microphone_adjust_volume(1);
+ assert(last_gain==0 && !volume_notification_pending);
+ usb_microphone_adjust_volume(-100);
+ assert(last_gain==-90*256 && volume_notification_pending);
+ usb_microphone_toggle_mute();
+ usb_microphone_task();
+ assert(notification[3]==1 && volume_notification_pending);
+ usb_microphone_task();
+ assert(notification[3]==2 && !volume_notification_pending);
  puts("PASS: UAC2 clock, volume, mute, malformed requests, notification/retry/suspend and host override");
 }
 '''); subprocess.run(['gcc','-std=c11','-Wall','-Wextra','-Werror','-I'+str(p),'-I'+str(app/'inc'),'-I'+str(app/'src'),str(p/'test.c'),'-o',str(p/'test')],check=True);subprocess.run([str(p/'test')],check=True)
