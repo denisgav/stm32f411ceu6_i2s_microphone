@@ -1,0 +1,6 @@
+microphone,channel,tone_1khz_dbfs,quiet_20hz_20khz_dbfs,tone_margin_db,thd_percent,peak_dbfs,mean_int16_counts,onset_delay_s
+INMP441,L,-45.0,-82.8,37.8,0.16,-31.4,-0.5,0.40
+INMP441,R,-43.6,-82.0,38.4,0.18,-28.8,-0.5,0.40
+ICS-43434,L,-41.7,-72.0,30.3,0.19,-25.0,-1.6,0.47
+ICS-43434,R,-41.7,-72.0,30.3,0.15,-23.5,-2.5,0.47
+SPH0645,L,-45.7,-80.6,34.9,1.57,-21.9,-1839.8,0.23

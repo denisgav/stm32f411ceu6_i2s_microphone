@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 650" font-family="sans-serif" fill="#132c40"><rect width="900" height="650" fill="white"/>
+<text x="24" y="32" font-size="23" fill="#132c40">OLED test · narrow-band levels in dBFS</text>
+<text x="25" y="62" font-size="16" fill="#6843aa">02b  Baseline</text>
+<text x="255" y="62" font-size="16" fill="#00756c">02c  Disconnected</text>
+<text x="505" y="62" font-size="16" fill="#be480c">02d  Connected, updates disabled</text>
+<text x="216" y="91" font-size="14" fill="#132c40">-120</text>
+<path d="M230 100V603" stroke="#d4dce4"/>
+<text x="336" y="91" font-size="14" fill="#132c40">-110</text>
+<path d="M350 100V603" stroke="#d4dce4"/>
+<text x="456" y="91" font-size="14" fill="#132c40">-100</text>
+<path d="M470 100V603" stroke="#d4dce4"/>
+<text x="576" y="91" font-size="14" fill="#132c40">-90</text>
+<path d="M590 100V603" stroke="#d4dce4"/>
+<text x="696" y="91" font-size="14" fill="#132c40">-80</text>
+<path d="M710 100V603" stroke="#d4dce4"/>
+<text x="816" y="91" font-size="14" fill="#132c40">-70</text>
+<path d="M830 100V603" stroke="#d4dce4"/>
+<text x="18" y="182" font-size="16" fill="#132c40">ICS-43434</text>
+<text x="137" y="122" font-size="14" fill="#132c40">130 Hz</text>
+<circle cx="755.9" cy="108" r="4" fill="#6843aa"/>
+<circle cx="428.7" cy="117" r="4" fill="#00756c"/>
+<circle cx="780.1" cy="126" r="4" fill="#be480c"/>
+<text x="137" y="163" font-size="14" fill="#132c40">260 Hz</text>
+<circle cx="643.5" cy="149" r="4" fill="#6843aa"/>
+<circle cx="363.6" cy="158" r="4" fill="#00756c"/>
+<circle cx="688.9" cy="167" r="4" fill="#be480c"/>
+<text x="137" y="204" font-size="14" fill="#132c40">390 Hz</text>
+<circle cx="626.7" cy="190" r="4" fill="#6843aa"/>
+<circle cx="372.3" cy="199" r="4" fill="#00756c"/>
+<circle cx="657.1" cy="208" r="4" fill="#be480c"/>
+<text x="137" y="245" font-size="14" fill="#132c40">520 Hz</text>
+<circle cx="730.1" cy="231" r="4" fill="#6843aa"/>
+<circle cx="325.9" cy="240" r="4" fill="#00756c"/>
+<circle cx="739.5" cy="249" r="4" fill="#be480c"/>
+<text x="18" y="352" font-size="16" fill="#132c40">INMP441</text>
+<text x="137" y="292" font-size="14" fill="#132c40">130 Hz</text>
+<circle cx="552.2" cy="278" r="4" fill="#6843aa"/>
+<circle cx="301.5" cy="287" r="4" fill="#00756c"/>
+<circle cx="572.9" cy="296" r="4" fill="#be480c"/>
+<text x="137" y="333" font-size="14" fill="#132c40">260 Hz</text>
+<circle cx="546.8" cy="319" r="4" fill="#6843aa"/>
+<circle cx="369.1" cy="328" r="4" fill="#00756c"/>
+<circle cx="557.5" cy="337" r="4" fill="#be480c"/>
+<text x="137" y="374" font-size="14" fill="#132c40">390 Hz</text>
+<circle cx="468.3" cy="360" r="4" fill="#6843aa"/>
+<circle cx="367.6" cy="369" r="4" fill="#00756c"/>
+<circle cx="479.1" cy="378" r="4" fill="#be480c"/>
+<text x="137" y="415" font-size="14" fill="#132c40">520 Hz</text>
+<circle cx="464.8" cy="401" r="4" fill="#6843aa"/>
+<circle cx="269.9" cy="410" r="4" fill="#00756c"/>
+<circle cx="454.9" cy="419" r="4" fill="#be480c"/>
+<text x="18" y="522" font-size="16" fill="#132c40">SPH0645</text>
+<text x="137" y="462" font-size="14" fill="#132c40">130 Hz</text>
+<circle cx="659.1" cy="448" r="4" fill="#6843aa"/>
+<circle cx="330.1" cy="457" r="4" fill="#00756c"/>
+<circle cx="661.5" cy="466" r="4" fill="#be480c"/>
+<text x="137" y="503" font-size="14" fill="#132c40">260 Hz</text>
+<circle cx="536.1" cy="489" r="4" fill="#6843aa"/>
+<circle cx="315.8" cy="498" r="4" fill="#00756c"/>
+<circle cx="535.6" cy="507" r="4" fill="#be480c"/>
+<text x="137" y="544" font-size="14" fill="#132c40">390 Hz</text>
+<circle cx="487.5" cy="530" r="4" fill="#6843aa"/>
+<circle cx="285.2" cy="539" r="4" fill="#00756c"/>
+<circle cx="479.6" cy="548" r="4" fill="#be480c"/>
+<text x="137" y="585" font-size="14" fill="#132c40">520 Hz</text>
+<circle cx="563.2" cy="571" r="4" fill="#6843aa"/>
+<circle cx="299.4" cy="580" r="4" fill="#00756c"/>
+<circle cx="546.8" cy="589" r="4" fill="#be480c"/>
+<text x="22" y="632" font-size="14" fill="#132c40">Further right means louder. Each point includes ±1 Hz around the indicated frequency.</text>
+</svg>

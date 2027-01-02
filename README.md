@@ -6,6 +6,8 @@ The firmware starts on INMP441 at 48 kHz. It accepts 16, 22.05, 24, 32, 44.1 and
 with signed 16-bit or packed 24-bit stereo PCM. USB resolution describes the
 container. Effective microphone resolution depends on the part.
 
+[Microphone measurements and repeat-test procedure](measurements/README.md)
+
 ## CubeMX and VS Code
 
 1. Open [the project](FW/stm32f411ceu6_i2s_microphone/stm32f411ceu6_i2s_microphone.ioc)

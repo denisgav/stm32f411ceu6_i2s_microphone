@@ -1,0 +1,3 @@
+channel,seconds,median_dbfs,quietest_dbfs,2_19hz_dbfs,dc_int16,min_100ms_int16,max_100ms_int16,residual_dbfs,50hz_dbfs,100hz_dbfs,130hz_dbfs,260hz_dbfs,390hz_dbfs,520hz_dbfs
+no_i2c_ics43434_L,32,-75.48,-76.89,-61.92,-0.96,-199.15,157.84,-76.43,-83.6,-97.02,-106.16,-107.72,-109.49,-114.17
+no_i2c_ics43434_R,32,-75.73,-76.72,-63.45,1.82,-501.34,715.55,-76.64,-83.17,-94.27,-105.69,-107.4,-108.69,-114.72

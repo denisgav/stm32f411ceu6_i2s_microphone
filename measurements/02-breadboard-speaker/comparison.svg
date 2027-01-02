@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 640" font-family="sans-serif" font-size="14" fill="#183146"><rect width="100%" height="100%" fill="#fafafa"/>
+<text x="30" y="36" fill="#183146" font-size="24">Pink noise by octave band</text>
+<text x="30" y="62" fill="#183146" font-size="14">Level relative to the 1 kHz band (dB)   •   Stereo channels averaged in dB</text>
+<text x="660" y="35" fill="#8264a5" font-size="17">● Phone</text>
+<text x="765" y="35" fill="#007769" font-size="17">● Speaker</text>
+<text x="25" y="133" fill="#183146" font-size="16">INMP441</text>
+<text x="135" y="88" fill="#183146" font-size="14">10</text>
+<path d="M170 83H885" stroke="#cad5de"/>
+<text x="135" y="138" fill="#183146" font-size="14">0</text>
+<path d="M170 133H885" stroke="#cad5de"/>
+<text x="135" y="188" fill="#183146" font-size="14">-10</text>
+<path d="M170 183H885" stroke="#cad5de"/>
+<text x="135" y="238" fill="#183146" font-size="14">-20</text>
+<path d="M170 233H885" stroke="#cad5de"/>
+<polyline points="180,217.24999999999997 279,126.75 378,132.5 477,133.0 576,110.24999999999997 675,129.25 774,122.24999999999997 873,122.74999999999997" fill="none" stroke="#8264a5" stroke-width="3"/>
+<circle cx="180" cy="217.24999999999997" r="4" fill="#8264a5"/>
+<circle cx="279" cy="126.75" r="4" fill="#8264a5"/>
+<circle cx="378" cy="132.5" r="4" fill="#8264a5"/>
+<circle cx="477" cy="133.0" r="4" fill="#8264a5"/>
+<circle cx="576" cy="110.24999999999997" r="4" fill="#8264a5"/>
+<circle cx="675" cy="129.25" r="4" fill="#8264a5"/>
+<circle cx="774" cy="122.24999999999997" r="4" fill="#8264a5"/>
+<circle cx="873" cy="122.74999999999997" r="4" fill="#8264a5"/>
+<text x="25" y="306" fill="#183146" font-size="16">ICS-43434</text>
+<text x="135" y="261" fill="#183146" font-size="14">10</text>
+<path d="M170 256H885" stroke="#cad5de"/>
+<text x="135" y="311" fill="#183146" font-size="14">0</text>
+<path d="M170 306H885" stroke="#cad5de"/>
+<text x="135" y="361" fill="#183146" font-size="14">-10</text>
+<path d="M170 356H885" stroke="#cad5de"/>
+<text x="135" y="411" fill="#183146" font-size="14">-20</text>
+<path d="M170 406H885" stroke="#cad5de"/>
+<polyline points="180,387.5 279,303.5 378,307.5 477,306.0 576,286.25 675,305.75 774,292.25 873,261.75" fill="none" stroke="#8264a5" stroke-width="3"/>
+<circle cx="180" cy="387.5" r="4" fill="#8264a5"/>
+<circle cx="279" cy="303.5" r="4" fill="#8264a5"/>
+<circle cx="378" cy="307.5" r="4" fill="#8264a5"/>
+<circle cx="477" cy="306.0" r="4" fill="#8264a5"/>
+<circle cx="576" cy="286.25" r="4" fill="#8264a5"/>
+<circle cx="675" cy="305.75" r="4" fill="#8264a5"/>
+<circle cx="774" cy="292.25" r="4" fill="#8264a5"/>
+<circle cx="873" cy="261.75" r="4" fill="#8264a5"/>
+<text x="25" y="479" fill="#183146" font-size="16">SPH0645</text>
+<text x="135" y="434" fill="#183146" font-size="14">10</text>
+<path d="M170 429H885" stroke="#cad5de"/>
+<text x="135" y="484" fill="#183146" font-size="14">0</text>
+<path d="M170 479H885" stroke="#cad5de"/>
+<text x="135" y="534" fill="#183146" font-size="14">-10</text>
+<path d="M170 529H885" stroke="#cad5de"/>
+<text x="135" y="584" fill="#183146" font-size="14">-20</text>
+<path d="M170 579H885" stroke="#cad5de"/>
+<polyline points="180,561.0 279,473.5 378,479.5 477,479.0 576,466.5 675,461.0 774,462.5 873,451.5" fill="none" stroke="#8264a5" stroke-width="3"/>
+<circle cx="180" cy="561.0" r="4" fill="#8264a5"/>
+<circle cx="279" cy="473.5" r="4" fill="#8264a5"/>
+<circle cx="378" cy="479.5" r="4" fill="#8264a5"/>
+<circle cx="477" cy="479.0" r="4" fill="#8264a5"/>
+<circle cx="576" cy="466.5" r="4" fill="#8264a5"/>
+<circle cx="675" cy="461.0" r="4" fill="#8264a5"/>
+<circle cx="774" cy="462.5" r="4" fill="#8264a5"/>
+<circle cx="873" cy="451.5" r="4" fill="#8264a5"/>
+<polyline points="180,99.74999999999997 279,137.5 378,131.49999999999997 477,133.0 576,118.99999999999997 675,131.49999999999997 774,112.5 873,130.5" fill="none" stroke="#007769" stroke-width="3"/>
+<circle cx="180" cy="99.74999999999997" r="4" fill="#007769"/>
+<circle cx="279" cy="137.5" r="4" fill="#007769"/>
+<circle cx="378" cy="131.49999999999997" r="4" fill="#007769"/>
+<circle cx="477" cy="133.0" r="4" fill="#007769"/>
+<circle cx="576" cy="118.99999999999997" r="4" fill="#007769"/>
+<circle cx="675" cy="131.49999999999997" r="4" fill="#007769"/>
+<circle cx="774" cy="112.5" r="4" fill="#007769"/>
+<circle cx="873" cy="130.5" r="4" fill="#007769"/>
+<polyline points="180,270.0 279,316.75 378,310.5 477,306.0 576,297.75 675,314.75 774,281.0 873,279.25" fill="none" stroke="#007769" stroke-width="3"/>
+<circle cx="180" cy="270.0" r="4" fill="#007769"/>
+<circle cx="279" cy="316.75" r="4" fill="#007769"/>
+<circle cx="378" cy="310.5" r="4" fill="#007769"/>
+<circle cx="477" cy="306.0" r="4" fill="#007769"/>
+<circle cx="576" cy="297.75" r="4" fill="#007769"/>
+<circle cx="675" cy="314.75" r="4" fill="#007769"/>
+<circle cx="774" cy="281.0" r="4" fill="#007769"/>
+<circle cx="873" cy="279.25" r="4" fill="#007769"/>
+<polyline points="180,443.5 279,484.0 378,480.0 477,479.0 576,470.0 675,474.5 774,454.0 873,473.5" fill="none" stroke="#007769" stroke-width="3"/>
+<circle cx="180" cy="443.5" r="4" fill="#007769"/>
+<circle cx="279" cy="484.0" r="4" fill="#007769"/>
+<circle cx="378" cy="480.0" r="4" fill="#007769"/>
+<circle cx="477" cy="479.0" r="4" fill="#007769"/>
+<circle cx="576" cy="470.0" r="4" fill="#007769"/>
+<circle cx="675" cy="474.5" r="4" fill="#007769"/>
+<circle cx="774" cy="454.0" r="4" fill="#007769"/>
+<circle cx="873" cy="473.5" r="4" fill="#007769"/>
+<text x="165" y="607" fill="#183146" font-size="14">125</text>
+<text x="264" y="607" fill="#183146" font-size="14">250</text>
+<text x="363" y="607" fill="#183146" font-size="14">500</text>
+<text x="462" y="607" fill="#183146" font-size="14">1000</text>
+<text x="561" y="607" fill="#183146" font-size="14">2000</text>
+<text x="660" y="607" fill="#183146" font-size="14">4000</text>
+<text x="759" y="607" fill="#183146" font-size="14">8000</text>
+<text x="858" y="607" fill="#183146" font-size="14">12000</text>
+<text x="25" y="607" fill="#183146" font-size="14">Center (Hz)</text>
+<text x="25" y="630" fill="#183146" font-size="14">Discrete bands, including overlapping 8 and 12 kHz bands. Results include speaker, room and recording chain.</text>
+</svg>
