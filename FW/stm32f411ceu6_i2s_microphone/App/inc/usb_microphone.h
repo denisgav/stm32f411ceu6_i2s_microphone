@@ -34,7 +34,7 @@ bool usb_microphone_is_muted(void); // true if master mute is active
 typedef void (*usb_microphone_mute_set_cb_t)(int8_t bChannelNumber, int8_t mute);
 typedef void (*usb_microphone_volume_set_cb_t)(int8_t bChannelNumber, int16_t volume);
 
-typedef void (*usb_microphone_current_sample_rate_set_cb_t)(uint32_t current_sample_rate);
+typedef bool (*usb_microphone_current_sample_rate_set_cb_t)(uint32_t current_sample_rate);
 typedef void (*usb_microphone_current_resolution_set_cb_t)(uint8_t current_resolution);
 
 typedef void (*usb_microphone_current_status_set_cb_t)(uint32_t blink_interval_ms);

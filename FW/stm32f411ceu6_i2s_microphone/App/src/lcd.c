@@ -1,5 +1,5 @@
 #include "main.h"
-#include "peripherals.h"
+#include "lcd.h"
 #include "FreeRTOS.h"
 #include "queue.h"
 #include "task.h"
@@ -29,7 +29,7 @@ static void draw(const display_state_t *state) {
     ssd1306_Fill(Black);
     ssd1306_SetCursor(0, 0);
     ssd1306_WriteString(names[state->input], Font_11x18, White);
-    snprintf(text, sizeof text, "%u kHz   %u bit", state->rate / 1000, state->bits);
+    snprintf(text, sizeof text, "%u Hz  %u bit", state->rate, state->bits);
     ssd1306_SetCursor(0, 22);
     ssd1306_WriteString(text, Font_7x10, White);
     snprintf(text, sizeof text, "%s   %d dB", state->muted ? "MUTED" : "GAIN", state->volume_db);

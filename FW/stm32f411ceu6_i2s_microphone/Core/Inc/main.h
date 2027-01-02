@@ -63,8 +63,6 @@ void Error_Handler(void);
 #define BTN_ONBOARD_GPIO_Port GPIOA
 #define LED_MIC1_Pin GPIO_PIN_3
 #define LED_MIC1_GPIO_Port GPIOA
-#define WS2812_DATA_Pin GPIO_PIN_6
-#define WS2812_DATA_GPIO_Port GPIOA
 #define LED_MIC3_Pin GPIO_PIN_10
 #define LED_MIC3_GPIO_Port GPIOB
 #define LED_MIC2_Pin GPIO_PIN_14

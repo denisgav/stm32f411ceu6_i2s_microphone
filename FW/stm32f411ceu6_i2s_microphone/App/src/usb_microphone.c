@@ -242,9 +242,9 @@ static bool audio_set_entity_request(uint8_t rhport, tusb_control_request_t cons
                         ((uint32_t)buf[2] << 16) | ((uint32_t)buf[3] << 24);
         if (!valid_rate(rate)) return false;
         if (rate != current_sample_rate) {
+            if (usb_microphone_current_sample_rate_set_handler &&
+                !usb_microphone_current_sample_rate_set_handler(rate)) return false;
             current_sample_rate = rate;
-            if (usb_microphone_current_sample_rate_set_handler)
-                usb_microphone_current_sample_rate_set_handler(rate);
         }
         return true;
     }
@@ -277,7 +277,7 @@ static bool audio_get_entity_request(uint8_t rhport, tusb_control_request_t cons
                 return tud_audio_buffer_and_schedule_control_xfer(rhport, req, payload, sizeof(payload));
             }
             if (req->bRequest == AUDIO20_CS_REQ_RANGE) {
-                // Four discrete, non-overlapping subranges: MIN = MAX, RES = 0.
+                // Discrete, non-overlapping subranges: MIN = MAX, RES = 0.
                 // Allow a short wLength (e.g. 2 bytes to query range count).
                 uint8_t payload[2 + 12 * MIC_UAC2_N_SAMPLE_RATES];
                 put_le16(payload, MIC_UAC2_N_SAMPLE_RATES);

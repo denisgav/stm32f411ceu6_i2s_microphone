@@ -37,8 +37,8 @@
 #define UAC2_ENTITY_MIC_OUTPUT_TERMINAL 0x03
 #define UAC2_ENTITY_MIC_CLOCK          0x04
 #define MIC_UAC2_STATUS_EP              0x82
-#define MIC_UAC2_SAMPLE_RATES           16000u, 24000u, 32000u, 48000u
-#define MIC_UAC2_N_SAMPLE_RATES         4u
+#define MIC_UAC2_SAMPLE_RATES           16000u, 22050u, 24000u, 32000u, 44100u, 48000u
+#define MIC_UAC2_N_SAMPLE_RATES         6u
 #define MIC_UAC2_CHANNEL_CONFIG (AUDIO20_CHANNEL_CONFIG_FRONT_LEFT | AUDIO20_CHANNEL_CONFIG_FRONT_RIGHT)
 // Two bits per control: 0b11 = read/write, 0b01 = read-only.
 // Master-only mute and volume, no per-channel control advertised.

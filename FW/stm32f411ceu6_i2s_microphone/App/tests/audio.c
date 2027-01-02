@@ -1,5 +1,6 @@
 #include "ring_buf.h"
 #include "controls.h"
+#include "audio_clock.h"
 #include "volume_ctrl.h"
 #include <assert.h>
 #include <pthread.h>
@@ -16,7 +17,24 @@ static void *produce(void *arg) {
     return NULL;
 }
 
+static void test_clocks(void) {
+    const unsigned rates[] = {16000, 22050, 24000, 32000, 44100, 48000};
+    const unsigned dividers[] = {102, 76, 68, 51, 38, 34};
+    for (unsigned i = 0; i < sizeof rates / sizeof rates[0]; i++) {
+        audio_pll_t pll = audio_pll(rates[i]);
+        // HAL truncates the input clock before multiplying.
+        unsigned clock = 25000000u / pll.m * pll.n / pll.r;
+        unsigned div = audio_divider(clock, rates[i]);
+        assert(div == dividers[i]);
+        double actual = 25000000.0 * pll.n / (pll.m * pll.r * 64 * div);
+        double ppm = (actual / rates[i] - 1.0) * 1e6;
+        printf("%u Hz: %.3f Hz (%+.2f ppm)\n", rates[i], actual, ppm);
+        assert(ppm > -35 && ppm < 35);
+    }
+}
+
 int main(void) {
+    test_clocks();
     button_t key = {0};
     assert(!button_pressed(&key, true));
     assert(!button_pressed(&key, false));

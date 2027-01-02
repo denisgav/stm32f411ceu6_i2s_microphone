@@ -3,7 +3,7 @@ set(TINYUSB "$ENV{HOME}/pico/tinyusb" CACHE PATH "TinyUSB checkout")
 set(T ${TINYUSB}/src)
 set(DWC ${T}/portable/synopsys/dwc2)
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-  src/microphone.c src/peripherals.c src/usb_descriptors.c src/usb_microphone.c
+  src/microphone.c src/lcd.c src/usb_descriptors.c src/usb_microphone.c
   src/ring_buf.c src/volume_ctrl.c ssd1306/Src/ssd1306.c ssd1306/Src/ssd1306_fonts.c
   ${T}/tusb.c ${T}/common/tusb_fifo.c ${T}/device/usbd.c
   ${T}/class/audio/audio_device.c ${DWC}/dcd_dwc2.c ${DWC}/dwc2_common.c)

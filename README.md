@@ -2,7 +2,7 @@
 
 The STM32F411CEU6 selects one of three stereo pairs and presents a single
 TinyUSB UAC2 microphone. Each pair needs **two** microphones of the same type.
-The firmware starts on INMP441 at 48 kHz. It accepts 16, 24, 32 and 48 kHz
+The firmware starts on INMP441 at 48 kHz. It accepts 16, 22.05, 24, 32, 44.1 and 48 kHz
 with signed 16-bit or packed 24-bit stereo PCM. USB resolution describes the
 container. Effective microphone resolution depends on the part.
 
@@ -92,9 +92,8 @@ USB at 48 MHz. Reserve PA13 and PA14 for SWD.
 | INMP441 pair, I2S1 | WS PA4, BCLK PA5, data PA7 |
 | ICS-43434 pair, I2S4 | WS PB12, BCLK PB13, data PA1 |
 | SPH0645LM4H-B pair, I2S5 | WS PB1, BCLK PB0, data PA10 |
-| WS2812_DATA | PA6 reserved, held low. TIM3_CH1 is available for a future driver |
 | LSE crystal | 32.768 kHz between PC14 (OSC32_IN) and PC15 (OSC32_OUT) |
-| Spare | PA2 and PB2 (BOOT1, keep its pull-down) |
+| Spare | PA2, PA6 and PB2 (BOOT1, keep its pull-down) |
 | SSD1306, 128×64, address 0x3C | I2C1 SCL PB8, SDA PB9 |
 | USB FS via board connector | DM PA11, DP PA12, software VBUS override |
 | LED_ONBOARD (USB) | PC13 active low, off when unmounted or suspended, blinking idle, solid streaming |
@@ -132,8 +131,6 @@ The source LED stays lit during mute. The clip indicator holds for 300 ms
 when either input channel reaches approximately −1 dBFS before volume or
 mute. The error LED holds for one second after a DMA stall, I²S overrun,
 full audio ring or short USB audio write. Fatal HAL errors light it steadily.
-The WS2812 output is reserved only. Route it away from microphone clocks
-and provide a footprint for a suitable logic-level buffer.
 
 Mute sends silence and keeps capture running. It is a software control
 the host can reverse. Indicators show selection, not microphone health.
@@ -154,14 +151,31 @@ the host can reverse. Indicators show selection, not microphone health.
   weak pull-down footprint on each data line and check breakout resistors.
   Verify the exact microphone variants, pin polarities and acoustic ports
   before PCB fabrication.
-- Audio needs no added oscillator. PLLI2S uses the Black Pill’s
-  existing 25 MHz HSE with M=15, N=188 and R=3. Dividers 102, 68, 51
-  and 34 produce the four sample rates with about −34 ppm nominal error.
-  Keep BCLK and WS short over ground.
+- Audio uses the Black Pill’s 25 MHz HSE. Keep BCLK and WS short over ground.
   Leave series termination footprints near clock drivers.
 - Use I2C pull-ups to 3.3 V sized for 400 kHz, accounting for module pull-ups.
 - PA9 and PA10 serve LED_ERROR and I2S5. Do not wire USB VBUS or ID to them.
   Use SWD without JTAG or trace so PA15, PB3 and PB4 remain available.
+
+## I²S rate selection
+
+CubeMX starts in the 48 kHz family. USB clock controls switch PLLI2S only
+when crossing families. The MCU and USB clocks stay at 96 and 48 MHz.
+Each I²S frame has 64 bit clocks. The divider is 2 × I2SDIV + ODD.
+
+| Nominal rate (Hz) | PLLI2S M/N/R | Divider | Calculated rate (Hz) |
+|---:|---|---:|---:|
+| 16,000 | 15/188/3 | 102 | 15,999.455 |
+| 22,050 | 25/429/4 | 76 | 22,049.753 |
+| 24,000 | 15/188/3 | 68 | 23,999.183 |
+| 32,000 | 15/188/3 | 51 | 31,998.911 |
+| 44,100 | 25/429/4 | 38 | 44,099.507 |
+| 48,000 | 15/188/3 | 34 | 47,998.366 |
+
+These calculations exclude crystal tolerance. Keep the default settings
+in App/inc/audio_clock.h synchronized with CubeMX. Test 48 → 44.1 → 22.05
+→ 48 kHz using the ALSA hardware device to bypass software resampling.
+Check WS for each requested rate and allow 150 ms for settling after each switch.
 
 ## Bench checks before PCB fabrication
 
@@ -170,12 +184,12 @@ the host can reverse. Indicators show selection, not microphone health.
    Only the selected pair is clocked. DMA2 stream 0 serves SPI1 or SPI4,
    stream 3 serves SPI5. Each start has a 150 ms settling interval.
 2. Check selection and mute LEDs, then press volume down and up. Confirm
-   the display and host control follow. No strip data should appear on PA6.
+   the display and host control follow.
 3. Check USB enumeration with `lsusb -v -d cafe:402e` and find the ALSA
    device with `arecord -l`. Record each pair using the actual card number,
    e.g. `arecord -D hw:2,0 -c2 -r48000 -f S24_3LE -d10 pair.wav`.
 4. Confirm left/right separation, sign, noise floor and clock timing on each
-   pair, especially SPH0645. Test S16_LE as well, all four rates, host volume,
+   pair, especially SPH0645. Test S16_LE as well, all six rates, host volume,
    both mute paths, source changes and sustained capture. Check for missing
    frames under load. The DMA buffer can overrun if capture stalls for
    5.33 ms at 48 kHz. This is separate from software ring overflow.

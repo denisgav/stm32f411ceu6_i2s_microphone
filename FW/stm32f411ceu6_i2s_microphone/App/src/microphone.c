@@ -1,9 +1,10 @@
 #include "main.h"
 #include "controls.h"
+#include "audio_clock.h"
 #include "microphone.h"
 #include "usb_microphone.h"
 #include "pcm.h"
-#include "peripherals.h"
+#include "lcd.h"
 #include "volume_ctrl.h"
 #include "ring_buf.h"
 #include "FreeRTOS.h"
@@ -44,9 +45,8 @@ static void capture_start(void) {
     SPI_TypeDef *spi = in->spi;
     RCC->APB2RSTR |= in->reset;
     RCC->APB2RSTR &= ~in->reset;
-    // PLLI2S = 25 MHz / 15 * 188 / 3. At 32 kHz the divider is odd.
     uint32_t clock = HAL_RCCEx_GetPeriphCLKFreq(RCC_PERIPHCLK_I2S);
-    unsigned div = (clock + 32u * rate) / (64u * rate);
+    unsigned div = audio_divider(clock, rate);
     spi->I2SPR = div / 2 | ((div & 1u) ? SPI_I2SPR_ODD : 0);
     spi->I2SCFGR = SPI_I2SCFGR_I2SMOD | SPI_I2SCFGR_I2SCFG |
                    SPI_I2SCFGR_CHLEN | SPI_I2SCFGR_DATLEN_0;
@@ -71,20 +71,39 @@ static void capture_stop(void) {
     while (in->dma->CR & DMA_SxCR_EN) {}
 }
 
+static HAL_StatusTypeDef configure_audio_pll(unsigned hz) {
+    audio_pll_t pll = audio_pll(hz);
+    RCC_PeriphCLKInitTypeDef clocks = {0};
+    clocks.PeriphClockSelection = RCC_PERIPHCLK_I2S;
+    clocks.PLLI2S.PLLI2SM = pll.m;
+    clocks.PLLI2S.PLLI2SN = pll.n;
+    clocks.PLLI2S.PLLI2SR = pll.r;
+    return HAL_RCCEx_PeriphCLKConfig(&clocks);
+}
+
 // Only the USB task changes the source or rate. Suspend scheduling briefly
 // while both DMA and the producer cursor are reset. USB IRQs remain enabled.
-static void restart(unsigned input, unsigned hz) {
+static bool restart(unsigned input, unsigned hz) {
     vTaskSuspendAll();
     capture_stop();
-    selected = input;
-    rate = hz;
+    bool ok = true;
+    if (audio_441_family(rate) != audio_441_family(hz) && configure_audio_pll(hz) != HAL_OK) {
+        // Reject SET_CUR and recover the previous clock if lock fails.
+        if (configure_audio_pll(rate) != HAL_OK) Error_Handler();
+        ok = false;
+    }
+    if (ok) {
+        selected = input;
+        rate = hz;
+    }
     ringbuf_init(&fifo, samples, sizeof samples);
     capture_start();
     xTaskResumeAll();
+    return ok;
 }
 
-static void set_rate(uint32_t hz) {
-    if (rate != hz) restart(selected, hz);
+static bool set_rate(uint32_t hz) {
+    return rate == hz || restart(selected, hz);
 }
 static void set_bits(uint8_t value) {
     bits = value;
